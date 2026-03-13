@@ -1,0 +1,57 @@
+{
+  "project": "hr-system",
+  "version": "1.0.0",
+  "created": "2026-03-13",
+  "tasks": [
+    {
+      "id": "T001",
+      "name": "初始化项目结构",
+      "status": "completed",
+      "priority": "high",
+      "description": "创建项目目录结构和工作流文件",
+      "created": "2026-03-13",
+      "completed": "2026-03-13"
+    },
+    {
+      "id": "T002",
+      "name": "完善HR系统功能",
+      "status": "in_progress",
+      "priority": "high",
+      "description": "补充员工管理、考勤、薪资等模块功能",
+      "created": "2026-03-13",
+      "assignee": "agent"
+    },
+    {
+      "id": "T003",
+      "name": "添加用户认证",
+      "status": "in_progress",
+      "priority": "medium",
+      "description": "实现登录注册功能",
+      "created": "2026-03-13"
+    },
+    {
+      "id": "T004",
+      "name": "数据统计报表",
+      "status": "pending",
+      "priority": "medium",
+      "description": "添加数据统计和报表导出功能",
+      "created": "2026-03-13"
+    },
+    {
+      "id": "T005",
+      "name": "部署上线",
+      "status": "pending",
+      "priority": "high",
+      "description": "部署到生产环境",
+      "created": "2026-03-13"
+    }
+  ],
+  "workflow_steps": [
+    "初始化环境",
+    "领取任务",
+    "编码",
+    "测试",
+    "更新日志",
+    "提交代码"
+  ]
+}

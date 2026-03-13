@@ -1,0 +1,296 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// 部门表
+model TDepartment {
+  id          String      @id @default(uuid())
+  name        String      // 部门名称
+  code        String      @unique // 部门编码
+  description String?     // 部门描述
+  parentId    String?     // 上级部门ID
+  managerId   String?     // 部门经理ID
+  status      Int         @default(1) // 状态: 1-启用, 0-禁用
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  employees   TEmployee[]
+  positions   TPosition[]
+}
+
+// 岗位表
+model TPosition {
+  id          String   @id @default(uuid())
+  name        String   // 岗位名称
+  code        String   @unique // 岗位编码
+  departmentId String  // 所属部门ID
+  description String?  // 岗位描述
+  level       Int      @default(1) // 岗位级别
+  status      Int      @default(1) // 状态: 1-启用, 0-禁用
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  department  TDepartment @relation(fields: [departmentId], references: [id])
+  employees    TEmployee[]
+}
+
+// 员工表
+model TEmployee {
+  id             String            @id @default(uuid())
+  employeeNo     String            @unique // 员工编号
+  name           String            // 姓名
+  gender         String?           // 性别
+  birthday       DateTime?         // 出生日期
+  idCard         String?           // 身份证号
+  phone          String?           // 手机号
+  email          String?           // 邮箱
+  address        String?           // 地址
+  departmentId   String?           // 所属部门ID
+  positionId     String?           // 岗位ID
+  entryDate      DateTime?         // 入职日期
+  contractStart  DateTime?         // 合同起始日期
+  contractEnd    DateTime?         // 合同结束日期
+  status         Int               @default(1) // 状态: 1-在职, 0-离职
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  department     TDepartment?      @relation(fields: [departmentId], references: [id])
+  position       TPosition?        @relation(fields: [positionId], references: [id])
+  archive        TEmployeeArchive?
+  attendances    TAttendanceRecord[]
+  leaveApplies   TLeaveApply[]
+  overtimeApplies TOvertimeApply[]
+  salaries       TSalary[]
+  socialSecurities TSocialSecurity[]
+  trainingRecords TTrainingRecord[]
+}
+
+// 员工档案表
+model TEmployeeArchive {
+  id              String    @id @default(uuid())
+  employeeId      String    @unique // 员工ID
+  education       String?   // 学历
+  graduateSchool  String?   // 毕业院校
+  major           String?   // 专业
+  degree          String?   // 学位
+  emergencyContact String?  // 紧急联系人
+  emergencyPhone  String?   // 紧急联系电话
+  bankAccount     String?   // 银行账号
+  resume          String?   // 简历附件
+  notes           String?   // 备注
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  employee        TEmployee @relation(fields: [employeeId], references: [id])
+}
+
+// 考勤规则表
+model TAttendanceRule {
+  id            String   @id @default(uuid())
+  name          String   // 规则名称
+  checkInTime   String   // 上班时间 (HH:mm)
+  checkOutTime  String   // 下班时间 (HH:mm)
+  lateMinutes   Int      @default(15) // 迟到阈值(分钟)
+  earlyMinutes  Int      @default(15) // 早退阈值(分钟)
+  workDays      String   @default("1,2,3,4,5") // 工作日(逗号分隔)
+  status        Int      @default(1) // 状态: 1-启用, 0-禁用
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// 考勤记录表
+model TAttendanceRecord {
+  id           String   @id @default(uuid())
+  employeeId   String   // 员工ID
+  date         DateTime // 考勤日期
+  checkInTime  String?  // 签到时间
+  checkOutTime String?  // 签退时间
+  checkInStatus Int     @default(1) // 签到状态: 1-正常, 2-迟到, 3-缺勤
+  checkOutStatus Int    @default(1) // 签退状态: 1-正常, 2-早退, 3-缺勤
+  workHours    Float    @default(0) // 工作时长
+  notes        String?  // 备注
+  createdAt    DateTime @default(now())
+
+  employee     TEmployee @relation(fields: [employeeId], references: [id])
+}
+
+// 请假类型表
+model TLeaveType {
+  id          String       @id @default(uuid())
+  name        String       // 请假类型名称
+  code        String       @unique // 类型编码
+  daysPerYear Int          @default(0) // 每年可请假天数
+  needApproval Int        @default(1) // 是否需要审批: 1-是, 0-否
+  status      Int          @default(1) // 状态: 1-启用, 0-禁用
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  leaveApplies TLeaveApply[]
+}
+
+// 请假申请表
+model TLeaveApply {
+  id          String    @id @default(uuid())
+  employeeId  String    // 员工ID
+  leaveTypeId String    // 请假类型ID
+  startDate   DateTime  // 开始日期
+  endDate     DateTime  // 结束日期
+  days        Float     // 请假天数
+  reason      String?   // 请假原因
+  status      Int       @default(0) // 审批状态: 0-待审批, 1-已批准, 2-已拒绝
+  approver    String?   // 审批人
+  approveTime DateTime? // 审批时间
+  notes       String?   // 备注
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  employee    TEmployee  @relation(fields: [employeeId], references: [id])
+  leaveType   TLeaveType @relation(fields: [leaveTypeId], references: [id])
+}
+
+// 加班申请表
+model TOvertimeApply {
+  id          String    @id @default(uuid())
+  employeeId  String    // 员工ID
+  date        DateTime  // 加班日期
+  startTime   String    // 开始时间 (HH:mm)
+  endTime     String    // 结束时间 (HH:mm)
+  hours       Float     // 加班小时数
+  reason      String?   // 加班原因
+  status      Int       @default(0) // 审批状态: 0-待审批, 1-已批准, 2-已拒绝
+  approver    String?   // 审批人
+  approveTime DateTime? // 审批时间
+  notes       String?   // 备注
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  employee    TEmployee @relation(fields: [employeeId], references: [id])
+}
+
+// 薪酬表
+model TSalary {
+  id          String    @id @default(uuid())
+  employeeId  String    // 员工ID
+  year        Int       // 年份
+  month       Int       // 月份
+  baseSalary  Float     // 基本工资
+  positionSalary Float  // 岗位工资
+  performanceBonus Float // 绩效奖金
+  overtimePay Float    // 加班费
+  deductions  Float     @default(0) // 扣款
+  tax         Float     @default(0) // 个税
+  netSalary   Float     // 实发工资
+  status      Int       @default(0) // 发放状态: 0-未发放, 1-已发放
+  releaseDate DateTime? // 发放日期
+  notes       String?   // 备注
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  employee    TEmployee @relation(fields: [employeeId], references: [id])
+}
+
+// 社保表
+model TSocialSecurity {
+  id            String    @id @default(uuid())
+  employeeId    String    // 员工ID
+  year          Int       // 年份
+  month         Int       // 月份
+  pension       Float     // 养老保险
+  medical       Float     // 医疗保险
+  unemployment  Float     // 失业保险
+  workInjury    Float     // 工伤保险
+  housingFund   Float     // 住房公积金
+  companyPension Float    // 单位养老
+  companyMedical Float    // 单位医疗
+  companyUnemployment Float // 单位失业
+  companyWorkInjury Float  // 单位工伤
+  companyHousing Float    // 单位公积金
+  status        Int       @default(0) // 缴纳状态: 0-未缴纳, 1-已缴纳
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  employee      TEmployee @relation(fields: [employeeId], references: [id])
+}
+
+// 招聘岗位表
+model TRecruitment {
+  id          String   @id @default(uuid())
+  title       String   // 招聘岗位名称
+  department  String   // 所属部门
+  location    String?  // 工作地点
+  salaryRange String?  // 薪资范围
+  description String?  // 岗位描述
+  requirements String? // 任职要求
+  headCount   Int      @default(1) // 招聘人数
+  status      Int      @default(1) // 状态: 1-招聘中, 0-已关闭
+  publishDate DateTime? // 发布时间
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  resumes      TResume[]
+}
+
+// 简历表
+model TResume {
+  id             String   @id @default(uuid())
+  recruitmentId  String   // 招聘岗位ID
+  name           String   // 姓名
+  gender         String?  // 性别
+  phone          String?  // 手机号
+  email          String?  // 邮箱
+  education      String?  // 学历
+  major          String?  // 专业
+  graduateSchool String?  // 毕业院校
+  workYears     Int?     // 工作年限
+  resumeUrl      String?  // 简历附件链接
+  status         Int      @default(0) // 面试状态: 0-待筛选, 1-已通过, 2-已拒绝
+  interviewDate  DateTime? // 面试日期
+  interviewer    String?  // 面试官
+  notes          String?  // 备注
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  recruitment    TRecruitment @relation(fields: [recruitmentId], references: [id])
+}
+
+// 培训计划表
+model TTrainingPlan {
+  id          String   @id @default(uuid())
+  name        String   // 培训名称
+  type        String?  // 培训类型
+  trainer     String?  // 培训讲师
+  startDate   DateTime // 开始日期
+  endDate     DateTime // 结束日期
+  location    String?  // 培训地点
+  targetAudience String? // 培训对象
+  content     String?  // 培训内容
+  status      Int      @default(1) // 状态: 1-计划中, 2-进行中, 3-已完成
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  records     TTrainingRecord[]
+}
+
+// 培训记录表
+model TTrainingRecord {
+  id           String       @id @default(uuid())
+  trainingPlanId String     // 培训计划ID
+  employeeId   String       // 员工ID
+  attendance   Int          @default(1) // 参加状态: 1-已参加, 2-缺席, 3-请假
+  score        Float?       // 考核成绩
+  evaluation   String?      // 培训评价
+  notes        String?      // 备注
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  trainingPlan TTrainingPlan @relation(fields: [trainingPlanId], references: [id])
+  employee     TEmployee     @relation(fields: [employeeId], references: [id])
+}
