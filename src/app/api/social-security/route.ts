@@ -1,8 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
+// 认证检查辅助函数
+async function checkAuth(request: NextRequest) {
+  const token = request.cookies.get('auth_token')?.value;
+  if (!token) {
+    return { authorized: false, error: '未登录' };
+  }
+  
+  const user = await prisma.tUser.findUnique({
+    where: { id: token },
+    include: { employee: true }
+  });
+  
+  if (!user || user.status === 0) {
+    return { authorized: false, error: '无效用户' };
+  }
+  
+  return { authorized: true, user };
+}
+
 // 获取社保记录
 export async function GET(request: NextRequest) {
+  // 认证检查
+  const auth = await checkAuth(request);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: 401 });
+  }
+  
   try {
     const { searchParams } = new URL(request.url);
     const employeeId = searchParams.get("employeeId");
@@ -27,6 +52,12 @@ export async function GET(request: NextRequest) {
 
 // 创建社保记录
 export async function POST(request: NextRequest) {
+  // 认证检查
+  const auth = await checkAuth(request);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: 401 });
+  }
+  
   try {
     const data = await request.json();
     const socialSecurity = await prisma.tSocialSecurity.create({
@@ -55,6 +86,12 @@ export async function POST(request: NextRequest) {
 
 // 更新社保记录
 export async function PUT(request: NextRequest) {
+  // 认证检查
+  const auth = await checkAuth(request);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: 401 });
+  }
+  
   try {
     const data = await request.json();
     const socialSecurity = await prisma.tSocialSecurity.update({
@@ -81,6 +118,12 @@ export async function PUT(request: NextRequest) {
 
 // 删除社保记录
 export async function DELETE(request: NextRequest) {
+  // 认证检查
+  const auth = await checkAuth(request);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: 401 });
+  }
+  
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

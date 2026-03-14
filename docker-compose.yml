@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  hr-system:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:/app/prisma/dev.db
+    volumes:
+      - ./prisma:/app/prisma
+    restart: unless-stopped

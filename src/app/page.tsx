@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 // 获取数据的通用函数
 async function fetchData(url: string) {
@@ -10,17 +11,26 @@ async function fetchData(url: string) {
 }
 
 export default function Home() {
+  const router = useRouter();
   const [stats, setStats] = useState({
     employees: 0,
     departments: 0,
     recruitments: 0,
     trainingPlans: 0,
   });
+  const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadStats() {
       try {
+        // 获取当前用户
+        const userRes = await fetch("/api/auth/me");
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          setUser(userData);
+        }
+
         const [employees, departments, recruitments, training] = await Promise.all([
           fetchData("/api/employees"),
           fetchData("/api/departments"),
@@ -41,6 +51,12 @@ export default function Home() {
     }
     loadStats();
   }, []);
+
+  const handleLogout = async () => {
+    // 清除 cookie（通过设置过期时间为过去）
+    document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    router.push('/auth/login');
+  };
 
   const cards = [
     { title: "员工总数", value: stats.employees, color: "bg-blue-500", href: "/employees" },

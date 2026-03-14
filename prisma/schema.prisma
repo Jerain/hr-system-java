@@ -10,6 +10,20 @@ datasource db {
   provider = "sqlite"
 }
 
+// 用户表
+model TUser {
+  id          String   @id @default(uuid())
+  username    String   @unique // 用户名
+  password    String   // 密码(加密存储)
+  employeeId  String?  @unique // 关联员工ID
+  role        String   @default("user") // 角色: admin, user
+  status      Int      @default(1) // 状态: 1-启用, 0-禁用
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employee    TEmployee? @relation(fields: [employeeId], references: [id])
+}
+
 // 部门表
 model TDepartment {
   id          String      @id @default(uuid())
@@ -64,6 +78,7 @@ model TEmployee {
 
   department     TDepartment?      @relation(fields: [departmentId], references: [id])
   position       TPosition?        @relation(fields: [positionId], references: [id])
+  user           TUser?
   archive        TEmployeeArchive?
   attendances    TAttendanceRecord[]
   leaveApplies   TLeaveApply[]

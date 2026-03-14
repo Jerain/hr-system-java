@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { NavMenu } from "./components/NavMenu";
 
 export const metadata: Metadata = {
   title: "人力资源管理系统",
@@ -20,14 +21,7 @@ export default function RootLayout({
               <div className="flex items-center">
                 <h1 className="text-xl font-bold text-gray-800">人力资源管理系统</h1>
               </div>
-              <div className="flex items-center space-x-4">
-                <a href="/" className="text-gray-600 hover:text-gray-900">首页</a>
-                <a href="/employees" className="text-gray-600 hover:text-gray-900">员工管理</a>
-                <a href="/attendance" className="text-gray-600 hover:text-gray-900">考勤管理</a>
-                <a href="/salary" className="text-gray-600 hover:text-gray-900">薪酬管理</a>
-                <a href="/recruitment" className="text-gray-600 hover:text-gray-900">招聘管理</a>
-                <a href="/training" className="text-gray-600 hover:text-gray-900">培训管理</a>
-              </div>
+              <NavMenu />
             </div>
           </div>
         </nav>
